@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Résultat - {{ home_data.site_name }}
+{% endblock %}
+
+{% block content %}
+
+<div class="container py-5 text-center">
+
+    <div class="card shadow-lg border-0 rounded-4 p-5">
+
+        <h1 class="mb-4">Résultat 🎉</h1>
+
+        <h2 class="fw-bold display-5 mb-4">
+            {{ score }} / {{ total }}
+        </h2>
+
+        {% if reussite %}
+            <div class="alert alert-success fs-5">
+                Félicitations 🎓<br>
+                Vous êtes certifié ✅
+            </div>
+
+            <a href="#" class="btn btn-success btn-lg mt-3">
+                Télécharger votre certificat
+            </a>
+
+        {% else %}
+            <div class="alert alert-danger fs-5">
+                Échec ❌<br>
+                Vous pouvez retenter le test.
+            </div>
+
+            <a href="javascript:history.back()"
+               class="btn btn-warning btn-lg mt-3">
+               Repasser le test
+            </a>
+        {% endif %}
+
+        <div class="mt-4">
+            <a href="{% url 'home' %}"
+               class="btn btn-outline-primary">
+               ← Retour à l’accueil
+            </a>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

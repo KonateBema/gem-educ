@@ -1,0 +1,377 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+Préinscription - {{ home_data.site_name }}
+{% endblock %}
+
+{% block content %}
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+  body {
+    background: #f4f6f9;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .header {
+    background: url("{% static 'images/slide1.jpg' %}") center/cover no-repeat;
+    padding: 80px 20px;
+    border-radius: 15px;
+    color: white;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* effet sombre sur l’image pour lisibilité */
+  .header::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+  }
+
+  /* pour mettre le texte au-dessus */
+  /* .header * {
+  position: relative;
+  z-index: 2;
+} */
+  .hero {
+    background: url("{% static 'images/preinscription.jpg' %}") center center / cover no-repeat;
+    min-height: 400px;
+    width: 100%;
+    border-radius: 15px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+
+    position: relative;
+    color: white;
+    overflow: hidden;
+    padding: 60px 20px;
+  }
+
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* overlay sombre */
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+  }
+
+  /* contenu au-dessus de l’image */
+  .hero-content {
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero h1 {
+    font-size: 42px;
+    font-weight: 700;
+  }
+
+  .hero p {
+    font-size: 18px;
+  }
+
+  .logo {
+    max-height: 90px;
+  }
+
+  /* .header {
+    background: url("{% static 'images/preinscription.jpg' %}") no-repeat center center;
+    background-size: cover;
+    min-height: 350px;
+   
+    width: 100%;
+    border-radius: 15px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    text-align: center;
+    color: white;
+    position: relative;
+    overflow: hidden;
+  } */
+
+  .header h1 {
+    color: #fff;
+  }
+
+  .header p {
+    color: #eee;
+  }
+
+
+  .header img {
+    max-height: 90px;
+    margin-bottom: 15px;
+  }
+
+  .header h1 {
+    font-weight: 700;
+    color: #0d6efd;
+  }
+
+  .card-form {
+    background: #fff;
+    border-radius: 15px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+    padding: 40px;
+  }
+
+  .form-control {
+    border-radius: 10px;
+  }
+
+  .btn {
+    border-radius: 8px;
+    font-weight: 600;
+  }
+
+  .modal-content {
+    border-radius: 15px;
+  }
+</style>
+
+<div class="container py-5">
+
+  <!-- <div class="header">
+    <img src="{% static 'images/logo.png' %}" alt="Logo">
+    <h1>Préinscription en ligne</h1>
+    <p class="text-muted">{{ home_data.site_name }}</p>
+  </div> -->
+  <div class="hero">
+    <div class="hero-content">
+      <!-- <img src="{% static 'images/logo.png' %}" class="logo mb-3"> -->
+      <h1>Inscription et Préinscription en ligne</h1>
+      <p>{{ home_data.site_name }}</p>
+    </div>
+  </div>
+  <br>
+  <!-- <div class="text-center mb-4">
+    <a href="{% url 'home' %}" class="btn btn-secondary">
+      ← Retour à l’accueil
+    </a>
+  </div> -->
+
+  <div class="card-form">
+    <form id="preinscriptionForm" method="POST" onsubmit="showRecapModal(event)">
+      {% csrf_token %}
+
+      <div class="row mb-3">
+        <div class="col-md-6">{{ form.nom.label_tag }} {{ form.nom }}</div>
+        <div class="col-md-6">{{ form.prenom.label_tag }} {{ form.prenom }}</div>
+      </div>
+
+      <div class="row mb-3">
+        <div class="col-md-6">{{ form.email.label_tag }} {{ form.email }}</div>
+        <div class="col-md-6">{{ form.telephone.label_tag }} {{ form.telephone }}</div>
+      </div>
+
+      <div class="row mb-3">
+        <div class="col-md-6">{{ form.date_naissance.label_tag }} {{ form.date_naissance }}</div>
+        <div class="col-md-6">{{ form.formation.label_tag }} {{ form.formation }}</div>
+      </div>
+
+      <!-- ✅ NOUVEAUX CHAMPS -->
+      <div class="row mb-3">
+        <div class="col-md-6">{{ form.commune.label_tag }} {{ form.commune }}</div>
+        <div class="col-md-6">{{ form.quartier.label_tag }} {{ form.quartier }}</div>
+      </div>
+
+      <div class="mb-4">
+        {{ form.message.label_tag }}
+        {{ form.message }}
+      </div>
+
+      <div class="text-center">
+        <button type="submit" class="btn btn-primary px-4">
+          Voir le récapitulatif
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+</div>
+
+<!-- ✅ MODAL RECAP -->
+<div class="modal fade" id="recapModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title">Récapitulatif de Préinscription</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+
+        <p><strong>Nom :</strong> <span id="recapNom"></span></p>
+        <p><strong>Prénom :</strong> <span id="recapPrenom"></span></p>
+        <p><strong>Email :</strong> <span id="recapEmail"></span></p>
+        <p><strong>Téléphone :</strong> <span id="recapTelephone"></span></p>
+        <p><strong>Date de naissance :</strong> <span id="recapDateNaissance"></span></p>
+        <p><strong>Formation :</strong> <span id="recapFormation"></span></p>
+
+        <!-- ✅ AJOUTÉS -->
+        <p><strong>Commune :</strong> <span id="recapCommune"></span></p>
+        <p><strong>Quartier :</strong> <span id="recapQuartier"></span></p>
+
+        <p><strong>Message(1ere année ou 2eme année) :</strong> <span id="recapMessage"></span></p>
+
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-success" onclick="envoyerFormulaire()">
+          ✅ Confirmer l’envoi
+        </button>
+
+        <button type="button" class="btn btn-primary" onclick="telechargerRecap()">
+          📄 Télécharger PDF
+        </button>
+
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Fermer
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+
+  function showRecapModal(event) {
+    event.preventDefault();
+
+    recapNom.textContent = id_nom.value;
+    recapPrenom.textContent = id_prenom.value;
+    recapEmail.textContent = id_email.value;
+    recapTelephone.textContent = id_telephone.value;
+    recapDateNaissance.textContent = id_date_naissance.value;
+    recapFormation.textContent = id_formation.value;
+    recapCommune.textContent = id_commune.value;
+    recapQuartier.textContent = id_quartier.value;
+    recapMessage.textContent = id_message.value;
+
+    new bootstrap.Modal(document.getElementById('recapModal')).show();
+  }
+
+  function envoyerFormulaire() {
+    document.getElementById("preinscriptionForm").submit();
+  }
+
+function telechargerRecap() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
+
+    // Logos
+    const logoEcole = new Image();
+    const logoMinistere = new Image();
+
+    logoEcole.src = "{% static 'images/logo.png' %}";
+    logoMinistere.src = "{% static 'images/ministere.jpg' %}";
+
+    let loadedImages = 0;
+    function tryDraw() {
+        loadedImages++;
+        if (loadedImages < 2) return; // attendre les 2 logos
+
+        // ===== HEADER =====
+        // Logo école à gauche
+        doc.addImage(logoEcole, 'PNG', 15, 10, 30, 30);
+
+        // Texte header ligne 1 à droite
+        doc.setFontSize(12);
+        doc.setFont("helvetica", "bold");
+        doc.text("RÉPUBLIQUE DE CÔTE D’IVOIRE", pageWidth - 15, 20, { align: "right" });
+
+        // Logo ministère à droite sous le texte
+        const logoWidth = 25;
+        const logoHeight = 25;
+        doc.addImage(logoMinistere, 'PNG', pageWidth - 15 - logoWidth, 25, logoWidth, logoHeight);
+
+        // Texte header ligne 2 à droite
+        doc.setFontSize(10);
+        doc.setFont("helvetica", "normal");
+        doc.text("Union – Discipline – Travail", pageWidth - 15, 50, { align: "right" });
+
+        // Ligne séparation
+        doc.setLineWidth(0.5);
+        doc.line(10, 55, pageWidth - 10, 55);
+
+        // ===== CONTENU =====
+        let y = 65;
+        doc.setFontSize(16);
+        doc.setFont("helvetica", "bold");
+        doc.text("Fiche de Préinscription", pageWidth / 2, y, { align: "center" });
+        y += 15;
+
+        doc.setFontSize(12);
+        doc.setFont("helvetica", "normal");
+
+        function addField(label, value) {
+            const splitText = doc.splitTextToSize(value, pageWidth - 80);
+            doc.setFont("helvetica", "bold");
+            doc.text(label + " :", 20, y);
+            doc.setFont("helvetica", "normal");
+            doc.text(splitText, 60, y);
+            y += splitText.length * 7 + 5;
+        }
+
+        addField("Nom", recapNom.textContent);
+        addField("Prénom", recapPrenom.textContent);
+        addField("Email", recapEmail.textContent);
+        addField("Téléphone", recapTelephone.textContent);
+        addField("Date de naissance", recapDateNaissance.textContent);
+        addField("Formation", recapFormation.textContent);
+        addField("Commune", recapCommune.textContent);
+        addField("Quartier", recapQuartier.textContent);
+        addField("Message", recapMessage.textContent);
+        // ===== FOOTER =====
+        doc.setLineWidth(0.5);
+        doc.line(10, pageHeight - 20, pageWidth - 10, pageHeight - 20);
+
+        doc.setFontSize(9);
+        doc.setFont("helvetica", "normal");
+        doc.text("Groupe Expert Métier (GEM) | www.gem.ci | +225 0150536686", pageWidth / 2, pageHeight - 10, { align: "center" });
+        doc.text("Page 1", pageWidth - 20, pageHeight - 10, { align: "right" });
+
+        // Sauvegarde PDF
+        doc.save("recap_preinscription.pdf");
+    }
+
+    // Vérifier que les deux logos sont chargés
+    logoEcole.onload = tryDraw;
+    logoMinistere.onload = tryDraw;
+}
+</script>
+
+{% endblock %}
